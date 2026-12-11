@@ -1,0 +1,56 @@
+---
+layout: default
+title: Home
+---
+<section class="hero">
+  <div class="container">
+    <p class="eyebrow">{{ site.avatar_emoji }} Personal journal</p>
+    <h1 class="hero-title">{{ site.title }}</h1>
+    <p class="hero-tagline">{{ site.tagline }}</p>
+    <div class="hero-stats">
+      <span><strong>{{ site.posts.size }}</strong> {% if site.posts.size == 1 %}story{% else %}stories{% endif %}</span>
+      {% assign with_music = site.posts | where_exp: "p", "p.music != nil" %}
+      <span><strong>{{ with_music.size }}</strong> with soundtracks</span>
+      <span><strong>{{ site.tags.size }}</strong> topics</span>
+    </div>
+  </div>
+</section>
+
+<section class="container posts-section">
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" placeholder="Search posts…" aria-label="Search posts">
+    </div>
+    <div class="filters" id="tagFilters">
+      <button class="chip active" data-tag="">All</button>
+      <button class="chip" data-tag="__music">♪ With music</button>
+      {% assign tags_sorted = site.tags | sort %}
+      {% for tag in tags_sorted %}
+      <button class="chip" data-tag="{{ tag[0] | downcase }}">#{{ tag[0] }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if site.posts.size > 0 %}
+  {% assign latest = site.posts.first %}
+  <a class="featured" href="{{ latest.url | relative_url }}">
+    <div class="featured-cover" {% unless latest.cover %}data-seed="{{ latest.title | escape }}"{% endunless %}>
+      {% if latest.cover %}<img src="{{ latest.cover | relative_url }}" alt="">{% endif %}
+    </div>
+    <div class="featured-body">
+      <span class="eyebrow">Latest post{% if latest.music %} · ♪ with soundtrack{% endif %}</span>
+      <h2>{{ latest.title }}</h2>
+      <p>{{ latest.description | default: latest.excerpt | strip_html | truncatewords: 40 }}</p>
+      <span class="read-more">Read the story →</span>
+    </div>
+  </a>
+  {% endif %}
+
+  <div class="grid" id="postGrid">
+    {% for post in site.posts %}
+      {% include post-card.html post=post %}
+    {% endfor %}
+  </div>
+  <p class="empty" id="emptyState" hidden>No posts match your search.</p>
+</section>

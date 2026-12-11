@@ -1,0 +1,31 @@
+---
+layout: default
+title: All Posts
+permalink: /archive/
+---
+<div class="container narrow page">
+  <header class="page-header">
+    <p class="eyebrow">The complete collection</p>
+    <h1>All Posts</h1>
+    <p class="lede">Every story I've published, newest first. {{ site.posts.size }} in total.</p>
+  </header>
+
+  {% assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+  {% for year in years %}
+  <section class="archive-year">
+    <h2 class="archive-year-title">{{ year.name }} <span>{{ year.items.size }}</span></h2>
+    <ol class="archive-list">
+      {% for post in year.items %}
+      <li>
+        <a href="{{ post.url | relative_url }}" class="archive-item">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d" }}</time>
+          <span class="archive-title">{{ post.title }}</span>
+          {% if post.music %}<span class="archive-music" title="Has a soundtrack">♪</span>{% endif %}
+          <span class="archive-arrow">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>

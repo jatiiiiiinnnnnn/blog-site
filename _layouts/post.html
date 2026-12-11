@@ -1,0 +1,76 @@
+---
+layout: default
+---
+{% assign words = content | number_of_words %}
+{% assign minutes = words | divided_by: 200 | plus: 1 %}
+{% assign share_url = page.url | absolute_url %}
+{% assign wa_text = page.title | append: ' ' | append: share_url %}
+<div class="read-progress" id="readProgress"></div>
+
+<article class="post {% if page.music %}has-music{% endif %}" data-path="{{ page.path }}">
+  <header class="post-header container narrow">
+    {% if page.tags.size > 0 %}
+    <div class="tags">{% for t in page.tags %}<a class="tag" href="{{ '/' | relative_url }}?tag={{ t | url_encode }}">#{{ t }}</a>{% endfor %}</div>
+    {% endif %}
+    <h1 class="post-title">{{ page.title }}</h1>
+    {% if page.description %}<p class="lede">{{ page.description }}</p>{% endif %}
+    <div class="post-meta">
+      <span class="avatar">{{ site.avatar_emoji }}</span>
+      <span>{{ page.author | default: site.author }}</span>
+      <span>·</span>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+      <span>·</span>
+      <span>{{ minutes }} min read</span>
+    </div>
+  </header>
+
+  {% if page.cover %}
+  <figure class="post-cover container">
+    <img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}">
+  </figure>
+  {% endif %}
+
+  {% if page.music %}
+  <div class="container narrow">
+    <button class="soundtrack-invite" id="soundtrackInvite" type="button">
+      <span class="invite-icon">🎧</span>
+      <span class="invite-text">
+        <strong>This story has a soundtrack.</strong>
+        <span>Press play and read along.</span>
+      </span>
+      <span class="invite-play">▶ Play</span>
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="container narrow prose post-content">
+    {{ content }}
+  </div>
+
+  <footer class="container narrow post-footer">
+    <div class="share">
+      <span>Share this post</span>
+      <div class="share-buttons">
+        <button class="share-btn" id="copyLink" type="button" data-url="{{ share_url }}">Copy link</button>
+        <a class="share-btn" target="_blank" rel="noopener" href="https://x.com/intent/tweet?text={{ page.title | url_encode }}&url={{ share_url | url_encode }}">X</a>
+        <a class="share-btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ wa_text | url_encode }}">WhatsApp</a>
+        <a class="share-btn" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url | url_encode }}">LinkedIn</a>
+      </div>
+    </div>
+
+    <nav class="post-nav">
+      {% if page.previous %}
+      <a class="post-nav-item prev" href="{{ page.previous.url | relative_url }}">
+        <span>← Older</span><strong>{{ page.previous.title }}</strong>
+      </a>
+      {% else %}<span></span>{% endif %}
+      {% if page.next %}
+      <a class="post-nav-item next" href="{{ page.next.url | relative_url }}">
+        <span>Newer →</span><strong>{{ page.next.title }}</strong>
+      </a>
+      {% endif %}
+    </nav>
+  </footer>
+</article>
+
+{% if page.music %}{% include music-player.html %}{% endif %}

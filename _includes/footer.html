@@ -1,0 +1,13 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© {{ 'now' | date: '%Y' }} {{ site.author }} · {{ site.title }}</p>
+    <p class="footer-links">
+      {% if site.social.github != "" %}<a href="https://github.com/{{ site.social.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      {% if site.social.twitter != "" %}<a href="https://x.com/{{ site.social.twitter }}" target="_blank" rel="noopener">X / Twitter</a>{% endif %}
+      {% if site.social.instagram != "" %}<a href="https://instagram.com/{{ site.social.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+      {% if site.social.email != "" %}<a href="mailto:{{ site.social.email }}">Email</a>{% endif %}
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      <a href="{{ '/admin/' | relative_url }}" title="Write or edit posts">✎ Write</a>
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,49 @@
+# ─────────────────────────────────────────────────────────────
+#  Site settings: edit these to make the blog yours
+# ─────────────────────────────────────────────────────────────
+title: "Midnight Ink"
+author: "Your Name"
+tagline: "Stories, thoughts & the songs that go with them."
+description: "A personal blog of essays, stories and notes, each with its own soundtrack."
+avatar_emoji: "✍️"
+
+# If your repo is named <username>.github.io → leave baseurl as ""
+# If your repo is named anything else (e.g. "blog") → baseurl: "/blog"
+url: "https://jatiiiiiinnnnnn.github.io"
+baseurl: "/blog-site"
+
+# Your GitHub repo as "username/repo-name" (used by the /admin editor; optional)
+repository: "jatiiiiiinnnnnn/blog-site"
+
+# Social links (leave empty to hide)
+social:
+  github: ""     # e.g. "yourname"
+  twitter: ""    # e.g. "yourname"
+  instagram: ""
+  email: ""
+
+# ─────────────────────────────────────────────────────────────
+#  Build settings (you normally don't need to touch these)
+# ─────────────────────────────────────────────────────────────
+permalink: /posts/:title/
+future: true
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - tools
+  - vendor
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
