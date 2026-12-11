@@ -10,38 +10,23 @@ sitemap: false
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Studio · {{ site.title }}</title>
-  <script>
-    (function () {
-      var t = localStorage.getItem('theme');
-      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
+  <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/admin.css' | relative_url }}">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✎</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%2314110f'/><text x='50' y='70' font-family='Georgia' font-size='60' fill='white' text-anchor='middle'>S</text></svg>">
 </head>
 <body class="admin">
-  <header class="site-header">
-    <div class="container wide header-inner">
-      <div class="brand-wrap">
-        <a class="brand" href="{{ '/' | relative_url }}">
-          <span class="brand-mark">{{ site.avatar_emoji }}</span>
-          <span class="brand-name">{{ site.title }}</span>
-        </a>
-        <span class="studio-badge">Studio</span>
-      </div>
+  <header class="studio-header">
+    <div class="studio-header-inner">
+      <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <span class="studio-label">Studio</span>
       <nav class="nav">
-        <a href="#" id="navPosts" hidden>Posts</a>
-        <a href="{{ '/' | relative_url }}" target="_blank" rel="noopener">View site ↗</a>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-        <button class="btn ghost small" id="signOut" hidden>Sign out</button>
+        <a href="#posts" id="navPosts" hidden>Posts</a>
+        <a href="{{ '/' | relative_url }}" target="_blank" rel="noopener">View site</a>
+        <button type="button" class="text-btn" id="signOut" hidden>Sign out</button>
       </nav>
     </div>
   </header>
@@ -50,9 +35,8 @@ sitemap: false
     <!-- ───────── Connect ───────── -->
     <section class="view" id="viewLogin" hidden>
       <div class="login-card">
-        <div class="login-icon">✍️</div>
-        <h1>Connect your blog</h1>
-        <p class="lede">Connect once with a GitHub access token. Then you can write, edit and publish posts from this page.</p>
+        <h1>Sign in to Studio</h1>
+        <p class="lede">Write, edit and publish posts from your browser. Connect once with a GitHub access token.</p>
         <form id="loginForm" autocomplete="off">
           <div class="field-row">
             <label>GitHub username<input id="lgOwner" required spellcheck="false"></label>
@@ -80,17 +64,11 @@ sitemap: false
     <!-- ───────── Post list ───────── -->
     <section class="view container wide" id="viewList" hidden>
       <div class="list-head">
-        <div>
-          <p class="eyebrow">Studio</p>
-          <h1>Your posts</h1>
-        </div>
-        <a class="btn primary" href="#new">+ New post</a>
+        <h1>Posts</h1>
+        <a class="btn primary" href="#new">New post</a>
       </div>
       <div class="list-tools">
-        <div class="search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="listSearch" placeholder="Search your posts…">
-        </div>
+        <input type="search" id="listSearch" placeholder="Search posts" aria-label="Search posts">
         <span class="muted" id="listCount"></span>
       </div>
       <div id="postList" class="post-list"></div>
@@ -99,90 +77,86 @@ sitemap: false
     <!-- ───────── Editor ───────── -->
     <section class="view" id="viewEditor" hidden>
       <div class="editor-bar">
-        <div class="container wide editor-bar-inner">
-          <a href="#" class="btn ghost small" id="backBtn">← All posts</a>
+        <div class="bar-row">
+          <a href="#posts" class="text-btn" id="backBtn">← Posts</a>
           <span class="ed-status" id="edStatus"></span>
           <span class="spacer"></span>
           <span class="deploy" id="deployStatus" hidden></span>
-          <button class="btn ghost small danger" id="deleteBtn" hidden>Delete</button>
-          <button class="btn primary" id="saveBtn">Publish</button>
+          <button type="button" class="btn danger" id="deleteBtn" hidden>Delete</button>
+          <button type="button" class="btn primary" id="saveBtn">Publish</button>
+        </div>
+        <div class="bar-row tools">
+          <div class="tb-group" id="toolbar" role="toolbar" aria-label="Formatting">
+            <button type="button" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+            <button type="button" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+            <button type="button" data-cmd="h2" title="Heading">H2</button>
+            <button type="button" data-cmd="h3" title="Subheading">H3</button>
+            <span class="tb-sep"></span>
+            <button type="button" data-cmd="quote" title="Quote" aria-label="Quote"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 18v-5.5C4 8.4 6.2 6 10 5.5v2.6c-2 .4-3 1.7-3 3.9H10V18zm10 0v-5.5c0-4.1 2.2-6.5 6-7v2.6c-2 .4-3 1.7-3 3.9h3V18z"/></svg></button>
+            <button type="button" data-cmd="ul" title="Bulleted list" aria-label="Bulleted list"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg></button>
+            <button type="button" data-cmd="ol" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5h1.5v4M4 9h3" stroke-width="1.5"/><path d="M4 15.5c.3-.6.9-1 1.6-1 .8 0 1.4.5 1.4 1.2 0 1.1-3 1.8-3 3.3h3" stroke-width="1.5"/></svg></button>
+            <button type="button" data-cmd="link" title="Link (Ctrl+K)" aria-label="Link"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+            <button type="button" data-cmd="image" title="Insert image" aria-label="Insert image"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg></button>
+            <button type="button" data-cmd="hr" title="Divider" aria-label="Divider"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="tabs" id="modeTabs" role="tablist">
+            <button type="button" data-mode="write" class="active">Write</button>
+            <button type="button" data-mode="split" class="split-only">Side by side</button>
+            <button type="button" data-mode="preview">Preview</button>
+          </div>
         </div>
       </div>
 
-      <div class="container wide editor-grid">
+      <div class="editor-grid">
         <div class="editor-main">
-          <textarea id="edTitle" class="ed-title" rows="1" placeholder="Post title"></textarea>
-          <textarea id="edDesc" class="ed-desc" rows="1" placeholder="A short summary shown on the home page (optional)"></textarea>
-
-          <div class="ed-box">
-            <div class="ed-toolbar">
-              <div class="tb-group" id="toolbar">
-                <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
-                <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-                <button type="button" data-cmd="h2" title="Heading">H2</button>
-                <button type="button" data-cmd="h3" title="Subheading">H3</button>
-                <span class="tb-sep"></span>
-                <button type="button" data-cmd="quote" title="Quote">❝</button>
-                <button type="button" data-cmd="ul" title="Bulleted list">•≡</button>
-                <button type="button" data-cmd="ol" title="Numbered list">1≡</button>
-                <button type="button" data-cmd="link" title="Link (Ctrl+K)">🔗</button>
-                <button type="button" data-cmd="image" title="Insert image">🖼</button>
-                <button type="button" data-cmd="hr" title="Divider">✦</button>
-              </div>
-              <div class="tabs" id="modeTabs">
-                <button type="button" data-mode="write" class="active">Write</button>
-                <button type="button" data-mode="split" class="split-only">Split</button>
-                <button type="button" data-mode="preview">Preview</button>
-              </div>
-            </div>
-            <div class="ed-panes mode-write" id="edPanes">
-              <textarea id="edBody" spellcheck="true" placeholder="Tell your story…&#10;&#10;Tip: you can paste or drop images right here."></textarea>
-              <div id="edPreview" class="prose ed-preview"></div>
-            </div>
+          <textarea id="edTitle" class="ed-title" rows="1" placeholder="Title"></textarea>
+          <textarea id="edDesc" class="ed-desc" rows="1" placeholder="Short summary for the home page (optional)"></textarea>
+          <div class="ed-panes mode-write" id="edPanes">
+            <textarea id="edBody" spellcheck="true" placeholder="Start writing. You can paste or drop images here."></textarea>
+            <div id="edPreview" class="prose ed-preview"></div>
           </div>
           <p class="hint" id="wordCount"></p>
         </div>
 
         <aside class="editor-side">
-          <div class="side-card">
+          <section>
             <h3>Publishing</h3>
-            <label class="lbl">Date
-              <input type="datetime-local" id="edDate">
-            </label>
+            <label class="lbl" for="edDate">Date</label>
+            <input type="datetime-local" id="edDate">
             <label class="switch">
               <input type="checkbox" id="edPublished" checked>
               <span class="switch-ui"></span>
               <span>Visible on the site</span>
             </label>
-            <p class="hint">Turn off to keep it as a hidden draft.</p>
-          </div>
+            <p class="hint">Turn off to keep this post as a hidden draft.</p>
+          </section>
 
-          <div class="side-card">
-            <h3>Tags</h3>
+          <section>
+            <h3><label for="edTags">Tags</label></h3>
             <input id="edTags" placeholder="life, travel, music">
             <p class="hint">Separate tags with commas.</p>
-          </div>
+          </section>
 
-          <div class="side-card">
+          <section>
             <h3>Cover image</h3>
-            <div class="drop" id="coverBox" tabindex="0">
+            <div class="drop" id="coverBox" tabindex="0" role="button" aria-label="Choose cover image">
               <img id="coverImg" alt="" hidden>
-              <span id="coverEmpty">🖼 Click or drop an image</span>
+              <span id="coverEmpty">Click or drop an image</span>
             </div>
-            <button type="button" class="btn ghost small" id="coverRemove" hidden>Remove cover</button>
+            <button type="button" class="text-btn" id="coverRemove" hidden>Remove cover</button>
             <input type="file" id="coverFile" accept="image/*" hidden>
-          </div>
+          </section>
 
-          <div class="side-card">
-            <h3>🎧 Soundtrack</h3>
+          <section>
+            <h3>Soundtrack</h3>
             <div id="trackList" class="track-list"></div>
-            <div class="drop drop-audio" id="trackDrop" tabindex="0">
-              <span>♪ Click or drop audio files</span>
+            <div class="drop drop-audio" id="trackDrop" tabindex="0" role="button" aria-label="Add audio files">
+              <span>Click or drop audio files</span>
             </div>
-            <button type="button" class="link-btn" id="addTrackUrl">or add from a link</button>
+            <button type="button" class="text-btn accent" id="addTrackUrl">Add from a link instead</button>
             <input type="file" id="trackFile" accept="audio/*" multiple hidden>
-            <p class="hint">MP3 works best, up to about 25 MB. Readers press play while they read.</p>
-          </div>
+            <p class="hint">MP3 works best, up to about 25 MB. Several tracks make a playlist.</p>
+          </section>
         </aside>
       </div>
     </section>

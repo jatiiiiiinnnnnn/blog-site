@@ -33,12 +33,6 @@
   }
 
   /* ───────── UI helpers ───────── */
-  $('#themeToggle').addEventListener('click', function () {
-    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-  });
-
   function toast(msg, type, ms) {
     var t = document.createElement('div');
     t.className = 'toast' + (type ? ' ' + type : '');
@@ -56,15 +50,6 @@
   }
 
   function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-
-  function seedGradient(el, seed) {
-    var h = 0;
-    for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-    var h1 = h % 360;
-    el.setAttribute('data-seed', seed);
-    el.style.setProperty('--h1', h1);
-    el.style.setProperty('--h2', (h1 + 40 + (h >> 8) % 80) % 360);
-  }
 
   /* ───────── Encoding ───────── */
   function b64enc(str) {
@@ -290,7 +275,7 @@
   async function showList() {
     showView('viewList');
     var box = $('#postList');
-    box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    box.innerHTML = '<p class="loading">Loading posts…</p>';
     try {
       await loadPosts();
       renderList();
@@ -309,30 +294,27 @@
     $('#listCount').textContent = posts.length + ' post' + (posts.length === 1 ? '' : 's') + (drafts ? ' · ' + drafts + ' draft' + (drafts === 1 ? '' : 's') : '');
     var box = $('#postList');
     if (!posts.length) {
-      box.innerHTML = '<div class="empty-state"><h2>No posts yet</h2><p>Your first story is waiting to be written.</p><p><a class="btn primary" href="#new">+ Write your first post</a></p></div>';
+      box.innerHTML = '<div class="empty-state"><h2>No posts yet</h2><p>Your first post will appear here.</p><p><a class="btn primary" href="#new">Write your first post</a></p></div>';
       return;
     }
     if (!list.length) { box.innerHTML = '<p class="loading">No posts match “' + esc(q) + '”.</p>'; return; }
-    box.innerHTML = list.map(function (p, i) {
+    box.innerHTML = list.map(function (p) {
       var title = p.fm.title || slugFromName(p.name);
       var tracks = normTracks(p.fm.music);
+      var bits = [];
+      if (p.fm.published === false) bits.push('<span class="draft">Draft</span>');
+      if (tracks.length) bits.push('Soundtrack' + (tracks.length > 1 ? ' (' + tracks.length + ' tracks)' : ''));
       var tags = normTags(p.fm.tags);
-      return '<div class="post-row" data-path="' + esc(p.path) + '" style="animation-delay:' + Math.min(i * 30, 300) + 'ms">' +
-        '<div class="row-thumb" data-thumb="' + esc(title) + '">' +
-          (p.fm.cover ? '<img src="' + esc(mediaUrl(p.fm.cover)) + '" alt="" loading="lazy">' : '<b>' + esc(title.charAt(0)) + '</b>') +
-        '</div>' +
-        '<div><p class="row-title">' + esc(title) + '</p><div class="row-meta">' +
-          '<span>' + p.date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + '</span>' +
-          (p.fm.published === false ? '<span class="pill draft">Draft</span>' : '') +
-          (tracks.length ? '<span class="pill music">♪ ' + tracks.length + ' track' + (tracks.length > 1 ? 's' : '') + '</span>' : '') +
-          tags.slice(0, 3).map(function (t) { return '<span class="pill">#' + esc(t) + '</span>'; }).join('') +
-        '</div></div>' +
+      if (tags.length) bits.push(esc(tags.join(', ')));
+      return '<div class="post-row" data-path="' + esc(p.path) + '">' +
+        '<time>' + p.date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + '</time>' +
+        '<div class="row-main"><p class="row-title">' + esc(title) + '</p>' +
+          (bits.length ? '<p class="row-meta">' + bits.join('<span class="sep">·</span>') + '</p>' : '') + '</div>' +
         '<div class="row-actions">' +
-          (p.fm.published === false ? '' : '<a class="btn ghost" href="' + esc(liveUrl(p)) + '" target="_blank" rel="noopener" data-stop>View ↗</a>') +
-          '<button class="btn" data-edit>Edit</button>' +
+          (p.fm.published === false ? '' : '<a class="text-btn" href="' + esc(liveUrl(p)) + '" target="_blank" rel="noopener" data-stop>View</a>') +
+          '<button type="button" class="btn" data-edit>Edit</button>' +
         '</div></div>';
     }).join('');
-    $$('.row-thumb', box).forEach(function (el) { if (!el.querySelector('img')) seedGradient(el, el.dataset.thumb); });
   }
   $('#listSearch').addEventListener('input', renderList);
   $('#postList').addEventListener('click', function (e) {
@@ -508,7 +490,7 @@
     box.innerHTML = tracks.map(function (t, i) {
       var name = t.src.split('/').pop();
       return '<div class="track" data-i="' + i + '">' +
-        '<div class="track-head"><span>♪</span><span class="name" title="' + esc(t.src) + '">' + esc(name) + (pending[t.src] && !pending[t.src].done ? ' · new' : '') + '</span>' +
+        '<div class="track-head"><span class="name" title="' + esc(t.src) + '">' + esc(name) + (pending[t.src] && !pending[t.src].done ? ' (not uploaded yet)' : '') + '</span>' +
           (i > 0 ? '<button type="button" data-act="up" title="Move up">↑</button>' : '') +
           '<button type="button" data-act="remove" title="Remove">✕</button></div>' +
         '<input data-f="title" placeholder="Song title" value="' + esc(t.title) + '">' +
@@ -657,16 +639,16 @@
   }
   async function watchDeploy(sha, url) {
     var id = ++watchId, start = Date.now();
-    var link = ' <a href="' + esc(url) + '" target="_blank" rel="noopener">View post ↗</a>';
+    var link = ' <a href="' + esc(url) + '" target="_blank" rel="noopener">View post</a>';
     setDeploy('building', 'Publishing…');
     while (Date.now() - start < 5 * 60000) {
       await sleep(6000);
       if (id !== watchId) return;
       try {
         var b = await gh(repo() + '/pages/builds/latest');
-        if (b.commit === sha && b.status === 'built') { setDeploy('live', 'Live!' + link); toast('Your post is live 🎉'); return; }
+        if (b.commit === sha && b.status === 'built') { setDeploy('live', 'Live!' + link); toast('Your post is live.'); return; }
         if (b.commit === sha && b.status === 'errored') {
-          setDeploy('error', 'Site build failed. <a href="https://github.com/' + esc(auth.owner) + '/' + esc(auth.repo) + '/actions" target="_blank" rel="noopener">Details ↗</a>');
+          setDeploy('error', 'Site build failed. <a href="https://github.com/' + esc(auth.owner) + '/' + esc(auth.repo) + '/actions" target="_blank" rel="noopener">Details</a>');
           return;
         }
       } catch (e) {

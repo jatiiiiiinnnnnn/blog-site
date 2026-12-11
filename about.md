@@ -5,7 +5,7 @@ subtitle: A little about the person behind the words.
 permalink: /about/
 ---
 
-Hi, I'm **Your Name**. 👋
+Hi, I'm **Your Name**.
 
 This is my corner of the internet: a place for essays, short stories, travel notes and whatever else is on my mind.
 

@@ -3,11 +3,11 @@
 A Jekyll blog built for **GitHub Pages**. Write posts in Markdown, attach a song to any post, and GitHub builds and hosts the site for free.
 
 **Features**
-- Home page with a featured latest post, a grid of all posts, live search and tag filters
+- Home page listing every post, with search and topic filters
 - "All Posts" page with every post grouped by year
 - **Write, edit and publish from the browser** at `/admin/`, no code needed
 - Per-post **music player**: floating player with play/pause, seek, volume, loop, and playlists
-- Light and dark mode, reading progress bar, reading time, share buttons, RSS feed, SEO tags
+- Follows the reader's light or dark system setting; reading time, share links, RSS feed, SEO tags
 - Works on phones and desktops
 
 ---
@@ -36,9 +36,9 @@ A Jekyll blog built for **GitHub Pages**. Write posts in Markdown, attach a song
 4. On GitHub go to **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then **main** and **/ (root)**, and click **Save**.
 5. After 1–2 minutes your site is live. The URL appears at the top of the Pages settings.
 
-## 2. Write and edit posts in the browser ✍️
+## 2. Write and edit posts in the browser
 
-Go to **`https://<your-site>/admin/`** (there's also a "✎ Write" link in the footer).
+Go to **`https://<your-site>/admin/`** (there's also a "Write" link in the footer).
 
 **First time only:** connect with a GitHub token.
 1. Open https://github.com/settings/personal-access-tokens/new
@@ -59,7 +59,7 @@ The token is stored only in your browser and is sent only to GitHub. Anyone else
 
 Keyboard shortcuts: `Ctrl+S` save, `Ctrl+B` bold, `Ctrl+I` italic, `Ctrl+K` link.
 
-While you're signed in, the public site also shows a **✎ Write** button in the header and **✎ Edit this post** on every post (visible only to you).
+While you're signed in, the public site also shows a **New post** link in the header and an **Edit** link on every post (visible only to you).
 
 ## 3. (Optional) Writing posts as files
 
@@ -90,7 +90,7 @@ Keep audio files under about 25 MB each, and only upload music you have the righ
 | Blog name, tagline, author, social links | `_config.yml` |
 | About page | `about.md` |
 | Studio editor | `admin/index.html`, `assets/js/admin.js` |
-| Colors and fonts | the variables at the top of `assets/css/style.css` |
+| Colours and fonts | the variables at the top of `assets/css/style.css` |
 | Header and footer | `_includes/header.html`, `_includes/footer.html` |
 
 The sample posts in `_posts/` are examples. Delete them whenever you like. The sample track `assets/music/sample-ambient.wav` is an original generated loop (`tools/make_sample_music.py`), free to keep or delete.

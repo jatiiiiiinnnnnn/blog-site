@@ -5,7 +5,6 @@ title: "Midnight Ink"
 author: "Your Name"
 tagline: "Stories, thoughts & the songs that go with them."
 description: "A personal blog of essays, stories and notes, each with its own soundtrack."
-avatar_emoji: "✍️"
 
 # If your repo is named <username>.github.io → leave baseurl as ""
 # If your repo is named anything else (e.g. "blog") → baseurl: "/blog"
