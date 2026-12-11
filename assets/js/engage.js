@@ -9,7 +9,10 @@
 
   /* ---------- Share ---------- */
   var shareBtn = $('shareBtn'), menu = $('shareMenu');
-  var setMenu = function (open) { menu.hidden = !open; shareBtn.setAttribute('aria-expanded', String(open)); };
+  var setMenu = function (open) {
+    if (open) menu.classList.toggle('down', shareBtn.getBoundingClientRect().top < 320); // not enough room above
+    menu.hidden = !open; shareBtn.setAttribute('aria-expanded', String(open));
+  };
   shareBtn.addEventListener('click', function () {
     var url = $('copyLink').dataset.url;
     if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
