@@ -15,10 +15,17 @@
 
   /* ---------- Record colours: each post gets one of a few hues, picked from its title ---------- */
   var HUES = [350, 218, 36, 168, 262, 12, 196, 328];
-  $$('[data-seed]').forEach(function (el) {
-    var s = el.getAttribute('data-seed') || '', h = 0;
+  var hashHue = function (s) {
+    var h = 0;
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    el.style.setProperty('--h', HUES[h % HUES.length]);
+    return HUES[h % HUES.length];
+  };
+  // posts in the list get distinct colours in order; the same title always gets the same colour on a page
+  var given = {};
+  $$('#postGrid [data-seed]').forEach(function (el, i) { given[el.getAttribute('data-seed')] = HUES[i % HUES.length]; });
+  $$('[data-seed]').forEach(function (el) {
+    var s = el.getAttribute('data-seed') || '';
+    el.style.setProperty('--h', given[s] != null ? given[s] : hashHue(s));
   });
 
   /* ---------- Owner shortcuts (only shown when signed in to /admin/) ---------- */
