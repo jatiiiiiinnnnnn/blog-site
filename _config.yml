@@ -17,8 +17,8 @@ repository: "jatiiiiiinnnnnn/blog-site"
 # Comments and likes (free Supabase database; see README "Comments and likes").
 # Leave empty to show only the Share button.
 comments:
-  supabase_url: ""   # e.g. "https://abcdefgh.supabase.co"
-  supabase_key: ""   # the "anon public" or "publishable" key (safe to publish)
+  supabase_url: "https://srimpgguqurawsjduomt.supabase.co"
+  supabase_key: "sb_publishable_BtXtk9gfY2GtRqR2f9WX1Q_qT6fwwG1"   # publishable key: safe to be public
 
 # Social links (leave empty to hide)
 social:
