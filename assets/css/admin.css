@@ -184,3 +184,6 @@
   .studio-header .deploy a { display: none; }
   .studio-header .deploy + .nav { margin-left: 12px; }
 }
+
+/* No smooth scrolling in the editor: it turned small layout changes into visible twitching */
+html:has(body.admin) { scroll-behavior: auto; }

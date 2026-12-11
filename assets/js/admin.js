@@ -49,7 +49,19 @@
     window.scrollTo(0, 0);
   }
 
-  function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  /* Fit a text box to its content without moving the page.
+     Measuring needs the box shrunk for a moment; the parent keeps its height meanwhile
+     and the scroll position is put back instantly, so the screen doesn't jump while typing. */
+  function autoGrow(el) {
+    if (el.offsetParent === null) return; // hidden (e.g. preview mode)
+    var parent = el.parentNode, x = window.scrollX, y = window.scrollY;
+    parent.style.minHeight = parent.offsetHeight + 'px';
+    el.style.height = 'auto';
+    var h = el.scrollHeight;
+    el.style.height = h + 'px';
+    parent.style.minHeight = '';
+    if (window.scrollX !== x || window.scrollY !== y) window.scrollTo({ left: x, top: y, behavior: 'instant' });
+  }
 
   /* ───────── Encoding ───────── */
   function b64enc(str) {
