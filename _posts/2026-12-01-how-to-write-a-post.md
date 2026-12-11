@@ -1,6 +1,6 @@
 ---
 title: An unplanned retirement
-date: '2026-12-01 12:00:00 +05:30'
+date: '2026-12-12 01:30:00 +05:30'
 description: How my "Bada Hokar Cricketer Banunga" ended !!
 tags:
   - cricket
