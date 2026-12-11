@@ -1,18 +1,30 @@
 ---
 layout: default
-title: Archive
+title: All posts
 permalink: /archive/
 ---
-<section class="wrap archive">
-  <h1>Archive</h1>
-  <p class="lede">Everything published here, newest first.</p>
+<div class="container narrow page">
+  <header class="page-header">
+    <h1>All posts</h1>
+    <p class="lede">Every story on {{ site.title }}, newest first. {{ site.posts.size }} in total.</p>
+  </header>
+
   {% assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
   {% for year in years %}
-  <h2>{{ year.name }}</h2>
-  <ol>
-    {% for post in year.items %}
-    <li><a href="{{ post.url | relative_url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b" }}</time><span>{{ post.title }}</span>{% if post.music %}{% include note-icon.html %}{% endif %}</a></li>
-    {% endfor %}
-  </ol>
+  <section class="archive-year">
+    <h2 class="archive-year-title">{{ year.name }} <span>{{ year.items.size }}</span></h2>
+    <ol class="archive-list">
+      {% for post in year.items %}
+      <li>
+        <a href="{{ post.url | relative_url }}" class="archive-item">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d" }}</time>
+          <span class="archive-title">{{ post.title }}</span>
+          {% if post.music %}<span class="archive-music" title="Has a soundtrack">♪</span>{% endif %}
+          <span class="archive-arrow">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
   {% endfor %}
-</section>
+</div>

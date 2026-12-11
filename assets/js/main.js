@@ -3,16 +3,34 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ---------- Light / dark switch ---------- */
+  var toggle = $('#themeToggle');
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+  }
+
+  /* ---------- Record colours: each post gets one of a few hues, picked from its title ---------- */
+  var HUES = [350, 218, 36, 168, 262, 12, 196, 328];
+  $$('[data-seed]').forEach(function (el) {
+    var s = el.getAttribute('data-seed') || '', h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    el.style.setProperty('--h', HUES[h % HUES.length]);
+  });
+
   /* ---------- Owner shortcuts (only shown when signed in to /admin/) ---------- */
   var siteBase = document.body.getAttribute('data-baseurl') || '';
   if (localStorage.getItem('blog-admin') || sessionStorage.getItem('blog-admin')) {
     var nav = $('.nav');
-    if (nav) {
+    if (nav && toggle) {
       var w = document.createElement('a');
       w.href = siteBase + '/admin/#new';
       w.className = 'nav-write';
       w.textContent = 'New post';
-      nav.appendChild(w);
+      nav.insertBefore(w, toggle);
     }
     var art = $('article.post[data-path]'), meta = $('#postMeta');
     if (art && meta && art.dataset.path) {
@@ -36,8 +54,8 @@
   /* ---------- Search & tag filters (home page) ---------- */
   var grid = $('#postGrid');
   if (grid) {
-    var input = $('#searchInput'), chips = $$('#tagFilters button'), empty = $('#emptyState');
-    var cards = $$('.entry', grid), activeTag = '';
+    var input = $('#searchInput'), chips = $$('#tagFilters .chip'), empty = $('#emptyState');
+    var cards = $$('.card', grid), activeTag = '';
 
     var apply = function () {
       var q = (input.value || '').trim().toLowerCase(), shown = 0;
@@ -53,7 +71,7 @@
     };
     var setTag = function (tag) {
       activeTag = tag;
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.tag === tag)); });
+      chips.forEach(function (c) { c.classList.toggle('active', c.dataset.tag === tag); });
       apply();
     };
     chips.forEach(function (c) { c.addEventListener('click', function () { setTag(c.dataset.tag); }); });
@@ -61,6 +79,17 @@
 
     var urlTag = new URLSearchParams(location.search).get('tag');
     if (urlTag) setTag(urlTag.toLowerCase());
+  }
+
+  /* ---------- Reading progress ---------- */
+  var bar = $('#readProgress');
+  if (bar) {
+    var onScroll = function () {
+      var d = document.documentElement, max = d.scrollHeight - d.clientHeight;
+      bar.style.width = (max > 0 ? (d.scrollTop / max) * 100 : 0) + '%';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
   }
 
   /* ---------- Copy link ---------- */
@@ -111,7 +140,7 @@
   var idx = 0;
 
   player.hidden = false;
-  document.body.classList.add('has-player');
+  setTimeout(function () { player.classList.add('show'); }, 400);
 
   if (tracks.length > 1) { prevBtn.hidden = false; nextBtn.hidden = false; }
 
@@ -129,9 +158,9 @@
     var t = tracks[idx];
     audio.src = t.src;
     titleEl.textContent = t.title;
-    artistEl.textContent = t.artist || (tracks.length > 1 ? 'Track ' + (idx + 1) + ' of ' + tracks.length : '');
+    artistEl.textContent = t.artist ? '— ' + t.artist : '';
     var it = $('#inviteTrack');
-    if (it) it.textContent = t.title + (t.artist ? ' by ' + t.artist : '');
+    if (it) it.textContent = t.title + (t.artist ? ' · ' + t.artist : '') + (tracks.length > 1 ? ' · ' + tracks.length + ' tracks' : '');
     fill.style.width = '0%'; cur.textContent = '0:00'; dur.textContent = '0:00';
     if (autoplay) audio.play().catch(function () {});
   };
@@ -161,7 +190,8 @@
     playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     if (invite) {
       invite.classList.toggle('is-playing', on);
-      $('.listen-label', invite).textContent = on ? 'Now playing' : 'Listen while you read';
+      $('.invite-play', invite).textContent = on ? '❚❚ Pause' : '▶ Play';
+      $('.invite-title', invite).textContent = on ? 'Now playing' : 'This story has a soundtrack';
     }
   };
   audio.addEventListener('play', function () { setPlaying(true); });

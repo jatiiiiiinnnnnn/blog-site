@@ -1,11 +1,13 @@
-<footer class="site-footer wrap">
-  <p>© {{ 'now' | date: '%Y' }} {{ site.author }}</p>
-  <p class="footer-links">
-    {% if site.social.github != "" %}<a href="https://github.com/{{ site.social.github }}" rel="noopener">GitHub</a>{% endif %}
-    {% if site.social.twitter != "" %}<a href="https://x.com/{{ site.social.twitter }}" rel="noopener">X</a>{% endif %}
-    {% if site.social.instagram != "" %}<a href="https://instagram.com/{{ site.social.instagram }}" rel="noopener">Instagram</a>{% endif %}
-    {% if site.social.email != "" %}<a href="mailto:{{ site.social.email }}">Email</a>{% endif %}
-    <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
-    <a href="{{ '/admin/' | relative_url }}">Write</a>
-  </p>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p><span class="brand-mark small" aria-hidden="true"></span> {{ site.title }} · © {{ 'now' | date: '%Y' }} {{ site.author }}</p>
+    <p class="footer-links">
+      {% if site.social.github != "" %}<a href="https://github.com/{{ site.social.github }}" rel="noopener">GitHub</a>{% endif %}
+      {% if site.social.twitter != "" %}<a href="https://x.com/{{ site.social.twitter }}" rel="noopener">X</a>{% endif %}
+      {% if site.social.instagram != "" %}<a href="https://instagram.com/{{ site.social.instagram }}" rel="noopener">Instagram</a>{% endif %}
+      {% if site.social.email != "" %}<a href="mailto:{{ site.social.email }}">Email</a>{% endif %}
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      <a href="{{ '/admin/' | relative_url }}">Write</a>
+    </p>
+  </div>
 </footer>

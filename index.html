@@ -2,27 +2,57 @@
 layout: default
 title: Home
 ---
-<section class="wrap intro">
-  <h1>{{ site.title }}</h1>
-  <p>{{ site.tagline }}</p>
+{% assign with_music = site.posts | where_exp: "p", "p.music != nil" %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">A personal journal by {{ site.author }}</p>
+      <h1 class="hero-title">{{ site.title }}</h1>
+      <p class="hero-tagline">{{ site.tagline }}</p>
+      <div class="hero-stats">
+        <span><strong>{{ site.posts.size }}</strong> {% if site.posts.size == 1 %}story{% else %}stories{% endif %}</span>
+        <span><strong>{{ with_music.size }}</strong> with soundtracks</span>
+        <span><strong>{{ site.tags.size }}</strong> topics</span>
+      </div>
+      <a class="button" href="#posts">Start reading</a>
+    </div>
+
+    {% if site.posts.size > 0 %}
+    {% assign latest = site.posts.first %}
+    <a class="record" href="{{ latest.url | relative_url }}" data-seed="{{ latest.title | escape }}">
+      {% include vinyl.html letter=latest.title %}
+      <span class="record-sleeve">
+        {% if latest.cover %}<img src="{{ latest.cover | relative_url }}" alt="">{% endif %}
+        <span class="record-text">
+          <span class="record-kicker">Latest story{% if latest.music %} · ♪ with soundtrack{% endif %}</span>
+          <span class="record-title">{{ latest.title }}</span>
+          <span class="record-date">{{ latest.date | date: "%B %-d, %Y" }}</span>
+        </span>
+      </span>
+    </a>
+    {% endif %}
+  </div>
 </section>
 
-<section class="wrap writing">
-  <div class="filters">
-    <div class="topics" id="tagFilters">
-      <button aria-pressed="true" data-tag="">All</button>
-      {% assign tags_sorted = site.tags | sort %}
-      {% for tag in tags_sorted %}<button aria-pressed="false" data-tag="{{ tag[0] | downcase }}">{{ tag[0] }}</button>{% endfor %}
-      <button aria-pressed="false" data-tag="__music">With soundtrack</button>
+<section class="container posts-section" id="posts">
+  <div class="section-head">
+    <h2>All stories</h2>
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" placeholder="Search stories" aria-label="Search stories">
     </div>
-    <input type="search" id="searchInput" placeholder="Search" aria-label="Search posts">
+  </div>
+  <div class="filters" id="tagFilters">
+    <button class="chip active" data-tag="">All</button>
+    <button class="chip" data-tag="__music">♪ With soundtrack</button>
+    {% assign tags_sorted = site.tags | sort %}
+    {% for tag in tags_sorted %}<button class="chip" data-tag="{{ tag[0] | downcase }}">{{ tag[0] }}</button>{% endfor %}
   </div>
 
-  <ol class="entries" id="postGrid">
+  <div class="grid" id="postGrid">
     {% for post in site.posts %}
       {% include post-card.html post=post %}
     {% endfor %}
-  </ol>
-  <p class="empty" id="emptyState" hidden>Nothing matches that search.</p>
-  {% if site.posts.size == 0 %}<p class="empty">No posts yet.</p>{% endif %}
+  </div>
+  <p class="empty" id="emptyState" hidden>No stories match your search.</p>
 </section>

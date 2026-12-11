@@ -1,10 +1,12 @@
 ---
 layout: default
 ---
-<article class="wrap page">
-  <h1>{{ page.title }}</h1>
-  {% if page.subtitle %}<p class="lede">{{ page.subtitle }}</p>{% endif %}
+<div class="container narrow page">
+  <header class="page-header">
+    <h1>{{ page.title }}</h1>
+    {% if page.subtitle %}<p class="lede">{{ page.subtitle }}</p>{% endif %}
+  </header>
   <div class="prose">
     {{ content }}
   </div>
-</article>
+</div>
