@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────
 #  Site settings: edit these to make the blog yours
 # ─────────────────────────────────────────────────────────────
-title: "Midnight Ink"
+title: "Side B"
 author: "Jatin Hans"
-tagline: "Stories, thoughts & the songs that go with them."
+tagline: "Essays, stories and notes by Jatin Hans, each with a song to go with it."
 description: "A personal blog of essays, stories and notes, each with its own soundtrack."
 
 # If your repo is named <username>.github.io → leave baseurl as ""

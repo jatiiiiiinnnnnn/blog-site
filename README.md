@@ -1,4 +1,4 @@
-# Midnight Ink: a personal blog with soundtracks
+# Side B: a personal blog with soundtracks
 
 A Jekyll blog built for **GitHub Pages**. Write posts in Markdown, attach a song to any post, and GitHub builds and hosts the site for free.
 
