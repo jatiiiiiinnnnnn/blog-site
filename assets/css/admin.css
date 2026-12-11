@@ -175,3 +175,12 @@
   .field-row { grid-template-columns: minmax(0, 1fr); }
   #viewLogin { padding-top: 40px; }
 }
+
+/* Publish status lives in the header so it shows on every screen */
+.studio-header .deploy { margin-left: auto; white-space: nowrap; }
+.studio-header .deploy + .nav { margin-left: 20px; }
+@media (max-width: 640px) {
+  .studio-header .deploy { font-size: 12px; }
+  .studio-header .deploy a { display: none; }
+  .studio-header .deploy + .nav { margin-left: 12px; }
+}

@@ -114,7 +114,7 @@
     var newTree = await gh(repo() + '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: parentCommit.tree.sha, tree: tree }) });
     var newCommit = await gh(repo() + '/git/commits', { method: 'POST', body: JSON.stringify({ message: message, tree: newTree.sha, parents: [parent] }) });
     await gh(repo() + '/git/refs/heads/' + auth.branch, { method: 'PATCH', body: JSON.stringify({ sha: newCommit.sha }) });
-    return newCommit.sha;
+    return newCommit;
   }
 
   /* ───────── Front matter ───────── */
@@ -170,6 +170,12 @@
   }
   function slugFromName(name) { return name.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.[^.]+$/, ''); }
   function liveUrl(post) { return BASE + '/posts/' + (post.fm.slug || slugFromName(post.name)) + '/'; }
+  // GitHub Pages lets browsers keep a page for 10 minutes; a fresh query string skips that saved copy
+  function fresh(url) { return url + (url.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now(); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-fresh]');
+    if (a) a.href = fresh(a.getAttribute('data-fresh'));
+  }, true);
 
   /* ───────── Media (uploaded on save) ───────── */
   var pending = {}; // "/assets/music/x.mp3" -> { file, url, done }
@@ -311,7 +317,7 @@
         '<div class="row-main"><p class="row-title">' + esc(title) + '</p>' +
           (bits.length ? '<p class="row-meta">' + bits.join('<span class="sep">·</span>') + '</p>' : '') + '</div>' +
         '<div class="row-actions">' +
-          (p.fm.published === false ? '' : '<a class="text-btn" href="' + esc(liveUrl(p)) + '" target="_blank" rel="noopener" data-stop>View</a>') +
+          (p.fm.published === false ? '' : '<a class="text-btn" href="' + esc(liveUrl(p)) + '" data-fresh="' + esc(liveUrl(p)) + '" target="_blank" rel="noopener" data-stop>View</a>') +
           '<button type="button" class="btn" data-edit>Edit</button>' +
         '</div></div>';
     }).join('');
@@ -334,7 +340,6 @@
 
   async function openEditor(path) {
     showView('viewEditor');
-    $('#deployStatus').hidden = true;
     var post = null;
     if (path) {
       post = posts.filter(function (p) { return p.path === path; })[0];
@@ -584,7 +589,7 @@
       }
       el.save.textContent = 'Publishing…';
       changes.push({ path: path, content: b64enc(text) });
-      var sha = await commit((cur.isNew ? 'New post: ' : 'Update post: ') + fm.title, changes);
+      var done = await commit((cur.isNew ? 'New post: ' : 'Update post: ') + fm.title, changes);
       uploads.forEach(function (p) { pending[p].done = true; });
 
       var name = path.split('/').pop();
@@ -595,8 +600,8 @@
       lastHash = '#edit=' + encodeURIComponent(path);
       history.replaceState(null, '', lastHash);
       setDirty(false); updateSaveLabel(); renderTracks();
-      toast(fm.published === false ? 'Draft saved.' : 'Saved! Your site is updating…');
-      if (fm.published !== false) watchDeploy(sha, liveUrl(saved));
+      toast(fm.published === false ? 'Draft saved.' : 'Saved. Your site is updating…');
+      watchDeploy(done, fm.published === false ? null : liveUrl(saved));
     } catch (e) {
       if (e.status === 401) { toast(e.message, 'error', 5000); }
       else if (e.status === 409 || e.status === 422) toast('Someone else changed the blog at the same moment. Please try again.', 'error', 5000);
@@ -618,10 +623,11 @@
     if (!confirm('Delete “' + (el.title.value || 'this post') + '” permanently? This removes it from your site.')) return;
     el.del.disabled = true; el.del.textContent = 'Deleting…';
     try {
-      await commit('Delete post: ' + (el.title.value || cur.name), [{ path: cur.path, content: null }]);
+      var gone = await commit('Delete post: ' + (el.title.value || cur.name), [{ path: cur.path, content: null }]);
       posts = posts.filter(function (p) { return p.path !== cur.path; });
       dirty = false;
-      toast('Post deleted.');
+      toast('Post deleted. Your site is updating…');
+      watchDeploy(gone, null);
       location.hash = '#posts';
     } catch (e) {
       toast('Could not delete: ' + e.message, 'error', 5000);
@@ -630,33 +636,34 @@
     }
   });
 
-  /* Publish status (needs the optional "Pages: Read-only" token permission) */
+  /* Publish status: watch the live site until GitHub Pages has deployed this change.
+     The site is on the same address as this page, so its Last-Modified header can be read. */
   var watchId = 0;
   function setDeploy(state, html) {
     var d = $('#deployStatus');
     d.hidden = false; d.className = 'deploy ' + state;
     d.innerHTML = '<span class="dot"></span>' + html;
   }
-  async function watchDeploy(sha, url) {
+  async function watchDeploy(commitObj, url) {
     var id = ++watchId, start = Date.now();
-    var link = ' <a href="' + esc(url) + '" target="_blank" rel="noopener">View post</a>';
-    setDeploy('building', 'Publishing…');
-    while (Date.now() - start < 5 * 60000) {
-      await sleep(6000);
+    var since = new Date((commitObj.committer && commitObj.committer.date) || Date.now()).getTime();
+    var target = url || (BASE + '/');
+    var link = function (label) { return ' <a href="' + esc(target) + '" data-fresh="' + esc(target) + '" target="_blank" rel="noopener">' + label + '</a>'; };
+    setDeploy('building', 'Publishing to your site…');
+    while (Date.now() - start < 4 * 60000) {
+      await sleep(5000);
       if (id !== watchId) return;
       try {
-        var b = await gh(repo() + '/pages/builds/latest');
-        if (b.commit === sha && b.status === 'built') { setDeploy('live', 'Live!' + link); toast('Your post is live.'); return; }
-        if (b.commit === sha && b.status === 'errored') {
-          setDeploy('error', 'Site build failed. <a href="https://github.com/' + esc(auth.owner) + '/' + esc(auth.repo) + '/actions" target="_blank" rel="noopener">Details</a>');
+        var res = await fetch(fresh(BASE + '/'), { method: 'HEAD', cache: 'no-store' });
+        var lm = Date.parse(res.headers.get('Last-Modified') || '');
+        if (lm && lm >= since - 2000) {
+          setDeploy('live', 'Live on your site.' + (url ? link('View post') : ''));
+          toast('Your site is up to date.');
           return;
         }
-      } catch (e) {
-        setDeploy('live', 'Saved. Live in about a minute.' + link);
-        return;
-      }
+      } catch (e) { /* offline or not on GitHub Pages: keep waiting */ }
     }
-    setDeploy('building', 'Still publishing…' + link);
+    setDeploy('error', 'Still publishing. <a href="https://github.com/' + esc(auth.owner) + '/' + esc(auth.repo) + '/actions" target="_blank" rel="noopener">Check progress on GitHub</a>');
   }
 
   route();
