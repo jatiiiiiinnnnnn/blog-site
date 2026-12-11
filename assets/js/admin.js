@@ -43,9 +43,10 @@
   }
 
   function showView(id) {
-    ['viewLogin', 'viewList', 'viewEditor'].forEach(function (v) { $('#' + v).hidden = v !== id; });
+    ['viewLogin', 'viewList', 'viewEditor', 'viewComments'].forEach(function (v) { $('#' + v).hidden = v !== id; });
     $('#signOut').hidden = !auth;
     $('#navPosts').hidden = !auth || id === 'viewList';
+    $('#navComments').hidden = !auth || id === 'viewComments';
     window.scrollTo(0, 0);
   }
 
@@ -216,6 +217,7 @@
     var h = location.hash;
     if (h.indexOf('#edit=') === 0) openEditor(decodeURIComponent(h.slice(6)));
     else if (h === '#new') openEditor(null);
+    else if (h === '#comments') showComments();
     else showList();
   }
   window.addEventListener('hashchange', function () {
@@ -677,6 +679,70 @@
     }
     setDeploy('error', 'Still publishing. <a href="https://github.com/' + esc(auth.owner) + '/' + esc(auth.repo) + '/actions" target="_blank" rel="noopener">Check progress on GitHub</a>');
   }
+
+  /* ───────── Comments moderation ───────── */
+  var MOD_KEY = 'blog-mod';
+  function modRpc(fn, args) {
+    var key = CFG.supabaseKey, headers = { 'Content-Type': 'application/json', apikey: key };
+    if (!/^sb_/.test(key)) headers.Authorization = 'Bearer ' + key;
+    return fetch(String(CFG.supabaseUrl).replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: headers, body: JSON.stringify(args) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error((j && j.message) || 'Request failed');
+          return j;
+        });
+      });
+  }
+  function showComments() {
+    showView('viewComments');
+    var configured = CFG.supabaseUrl && CFG.supabaseKey;
+    $('#modSetup').hidden = !!configured;
+    $('#modList').innerHTML = '';
+    if (!configured) { $('#modForm').hidden = true; $('#modLock').hidden = true; return; }
+    var pass = sessionStorage.getItem(MOD_KEY);
+    if (!pass) { $('#modForm').hidden = false; $('#modLock').hidden = true; $('#modPass').focus(); return; }
+    loadComments(pass);
+  }
+  function loadComments(pass) {
+    $('#modForm').hidden = true; $('#modLock').hidden = false;
+    var box = $('#modList');
+    box.innerHTML = '<p class="loading">Loading comments…</p>';
+    modRpc('recent_comments', { p_password: pass }).then(function (rows) {
+      sessionStorage.setItem(MOD_KEY, pass);
+      if (!rows.length) { box.innerHTML = '<div class="empty-state"><h2>No comments yet</h2><p>New comments from readers will show up here.</p></div>'; return; }
+      var titles = {};
+      posts.forEach(function (p) { titles['/posts/' + (p.fm.slug || slugFromName(p.name)) + '/'] = p.fm.title; });
+      box.innerHTML = rows.map(function (c) {
+        return '<div class="mod-row-item" data-id="' + esc(c.id) + '">' +
+          '<div class="mod-main"><p class="mod-head"><strong>' + esc(c.name) + '</strong> on <a href="' + esc(BASE + c.post) + '" data-fresh="' + esc(BASE + c.post) + '" target="_blank" rel="noopener">' + esc(titles[c.post] || c.post) + '</a>' +
+          '<span class="muted"> · ' + esc(new Date(c.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })) + '</span></p>' +
+          '<p class="mod-body">' + esc(c.body) + '</p></div>' +
+          '<button type="button" class="btn danger" data-del>Delete</button></div>';
+      }).join('');
+    }).catch(function (e) {
+      sessionStorage.removeItem(MOD_KEY);
+      box.innerHTML = '';
+      $('#modForm').hidden = false; $('#modLock').hidden = true;
+      $('#modError').textContent = e.message; $('#modError').hidden = false;
+    });
+  }
+  $('#modForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#modError').hidden = true;
+    loadComments($('#modPass').value);
+    $('#modPass').value = '';
+  });
+  $('#modLock').addEventListener('click', function () { sessionStorage.removeItem(MOD_KEY); showComments(); });
+  $('#modList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var row = b.closest('.mod-row-item');
+    if (!confirm('Delete this comment? This can\'t be undone.')) return;
+    b.disabled = true; b.textContent = 'Deleting…';
+    modRpc('delete_comment', { p_id: +row.dataset.id, p_password: sessionStorage.getItem(MOD_KEY) || '' })
+      .then(function () { row.remove(); toast('Comment deleted.'); if (!$('#modList').children.length) showComments(); })
+      .catch(function (err) { b.disabled = false; b.textContent = 'Delete'; toast(err.message, 'error', 4000); });
+  });
+  $('#navComments').addEventListener('click', function (e) { e.preventDefault(); location.hash = '#comments'; });
 
   route();
 })();

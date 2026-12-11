@@ -32,6 +32,7 @@ sitemap: false
       <span class="deploy" id="deployStatus" role="status" hidden></span>
       <nav class="nav">
         <a href="#posts" id="navPosts" hidden>Posts</a>
+        <a href="#comments" id="navComments" hidden>Comments</a>
         <a href="{{ '/' | relative_url }}" data-fresh="{{ '/' | relative_url }}" target="_blank" rel="noopener" id="viewSite">View site</a>
         <button type="button" class="text-btn" id="signOut" hidden>Sign out</button>
       </nav>
@@ -79,6 +80,28 @@ sitemap: false
         <span class="muted" id="listCount"></span>
       </div>
       <div id="postList" class="post-list"></div>
+    </section>
+
+    <!-- ───────── Comments ───────── -->
+    <section class="view container wide" id="viewComments" hidden>
+      <div class="list-head">
+        <h1>Comments</h1>
+        <button type="button" class="text-btn" id="modLock" hidden>Lock</button>
+      </div>
+      <div id="modSetup" class="empty-state" hidden>
+        <h2>Comments aren't switched on yet</h2>
+        <p>Add your Supabase details to <code>_config.yml</code> (see the README section "Comments and likes").</p>
+      </div>
+      <form id="modForm" class="mod-form" hidden>
+        <label for="modPass">Moderation password</label>
+        <p class="hint">The password you set in the Supabase setup script.</p>
+        <div class="mod-row">
+          <input type="password" id="modPass" required autocomplete="current-password">
+          <button class="btn primary" type="submit">Open</button>
+        </div>
+        <p class="form-error" id="modError" hidden></p>
+      </form>
+      <div id="modList" class="post-list"></div>
     </section>
 
     <!-- ───────── Editor ───────── -->
@@ -174,7 +197,9 @@ sitemap: false
     {
       "baseurl": {{ site.baseurl | jsonify }},
       "repository": {{ site.repository | jsonify }},
-      "author": {{ site.author | jsonify }}
+      "author": {{ site.author | jsonify }},
+      "supabaseUrl": {{ site.comments.supabase_url | jsonify }},
+      "supabaseKey": {{ site.comments.supabase_key | jsonify }}
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>

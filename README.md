@@ -6,6 +6,7 @@ A Jekyll blog built for **GitHub Pages**. Write posts in Markdown, attach a song
 - Home page listing every post, with search and topic filters
 - "All Posts" page with every post grouped by year
 - **Write, edit and publish from the browser** at `/admin/`, no code needed
+- **Likes, comments and sharing** at the end of every post (comments need a free Supabase setup)
 - Per-post **music player**: floating player with play/pause, seek, volume, loop, and playlists
 - Follows the reader's light or dark system setting; reading time, share links, RSS feed, SEO tags
 - Works on phones and desktops
@@ -82,6 +83,26 @@ Your story in **Markdown**.
 
 `music` can also be a list of tracks (a playlist) or a full `https://` link to an audio file.
 Keep audio files under about 25 MB each, and only upload music you have the rights to share.
+
+## Comments and likes
+
+Readers can like a post and leave a comment without an account. Everything is stored in a free [Supabase](https://supabase.com) database. Until it's set up, posts show only the Share button.
+
+**One-time setup (about 5 minutes):**
+1. Sign up at https://supabase.com and click **New project**. Pick any name, a database password and the region closest to your readers.
+2. When the project is ready, open **SQL Editor → New query**.
+3. Open `supabase/setup.sql` from this repository and copy all of it into the editor. **Replace `CHANGE-THIS-PASSWORD`** with your own moderation password, then click **Run**.
+4. Go to **Project Settings → API keys** (or **Data API**). Copy the **Project URL** and the **anon public** (or **publishable**) key. This key is meant to be public.
+5. Put them in `_config.yml`:
+   ```yaml
+   comments:
+     supabase_url: "https://your-project.supabase.co"
+     supabase_key: "your-anon-or-publishable-key"
+   ```
+
+**Moderating:** open the Studio, click **Comments**, and enter your moderation password to read and delete comments.
+
+**Spam protection:** visitors can only use a few fixed functions; they can't read or change the database directly. Each person can post at most 5 comments every 10 minutes, and a hidden form field catches most bots.
 
 ## 4. Customize
 

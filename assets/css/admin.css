@@ -187,3 +187,18 @@
 
 /* No smooth scrolling in the editor: it turned small layout changes into visible twitching */
 html:has(body.admin) { scroll-behavior: auto; }
+
+/* Comments moderation */
+#viewComments { max-width: 880px; margin: 0 auto; padding: 48px 24px 96px; }
+.mod-form { max-width: 420px; }
+.mod-row { display: flex; gap: 10px; margin-top: 12px; }
+.mod-row .btn { height: 40px; }
+.mod-form .form-error { margin-top: 12px; }
+.mod-row-item { display: flex; gap: 20px; align-items: flex-start; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.mod-main { flex: 1; }
+.mod-head { margin: 0 0 6px; font-size: 14px; color: var(--soft); }
+.mod-head strong { color: var(--ink); }
+.mod-head a { color: var(--accent); }
+.mod-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty-state code { background: var(--tint); padding: 2px 6px; border-radius: 4px; }
+@media (max-width: 640px) { #viewComments { padding: 32px 16px 72px; } .mod-row-item { flex-direction: column; gap: 10px; } }
